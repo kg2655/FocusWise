@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FocusWise - Blocked</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      text-align: center;
+    }
+    .container {
+      max-width: 500px;
+      padding: 40px;
+      background: #1e293b;
+      border-radius: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    .icon {
+      width: 80px;
+      height: 80px;
+      background: #6366f1;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.4);
+    }
+    h1 {
+      font-size: 32px;
+      font-weight: 900;
+      margin-bottom: 16px;
+      letter-spacing: -0.025em;
+    }
+    p {
+      color: #94a3b8;
+      font-size: 18px;
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      background: #6366f1;
+      color: white;
+      text-decoration: none;
+      border-radius: 16px;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+    .btn:hover {
+      background: #4f46e5;
+      transform: translateY(-2px);
+    }
+    .roast {
+      font-style: italic;
+      color: #f43f5e;
+      margin-top: 24px;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    </div>
+    <h1>Focus Mode Active!</h1>
+    <p>This site is blocked to help you stay productive. Your future self will thank you for getting back to work.</p>
+    <a href="https://ais-dev-iuypf6rxgdgjucfdzkazfz-739149566920.asia-southeast1.run.app" class="btn">View Dashboard</a>
+    <div id="ai-roast" class="roast">"Is this really what you want to do with your life?"</div>
+  </div>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const domain = urlParams.get('domain') || 'this site';
+    
+    chrome.storage.local.get(['dashboardUrl', 'activeTask', 'notificationMode'], async (result) => {
+      const dashboardUrl = result.dashboardUrl || 'https://ais-dev-iuypf6rxgdgjucfdzkazfz-739149566920.asia-southeast1.run.app';
+      const activeTask = result.activeTask;
+      const mode = result.notificationMode || 'NORMAL';
+      
+      const roastEl = document.getElementById('ai-roast');
+      
+      // Try to fetch AI mirror message
+      try {
+        const response = await fetch(`${dashboardUrl}/api/mirror-message`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ activeTask, domain })
+        });
+        const data = await response.json();
+        roastEl.textContent = `"${data.message}"`;
+      } catch (e) {
+        // Fallback to local roasts
+        const roasts = {
+          'GENTLE': "Hey, let's get back to it!",
+          'NORMAL': "Focus time. You can do this.",
+          'ROAST': "Your productivity is a joke. Go back to work.",
+          'SAVAGE': "GET OFF THIS SITE. YOU ARE FAILING YOURSELF."
+        };
+        roastEl.textContent = roasts[mode] || roasts['NORMAL'];
+      }
+    });
+  </script>
+</body>
+</html>

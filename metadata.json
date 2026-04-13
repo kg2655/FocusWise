@@ -1,0 +1,5 @@
+{
+  "name": "FocusWise",
+  "description": "Local Distraction Monitoring & Behavioral Productivity Assistant",
+  "requestFramePermissions": ["notifications"]
+}
